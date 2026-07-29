@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>OceanMind</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Tajawal:wght@400;500;700;800&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --abyss:#04070d; --deep:#070f1c; --mid:#0a1a2e; --surf:#0e2740;
+  --ink:#eef8ff; --muted:#bcd4e8; --faint:#7f9bb5;
+  --cyan:#31e6df; --aqua:#46e6c8; --teal:#12b8a6; --glow:#6cf3ea;
+  --blue:#5f8bff; --coral:#f4808a; --gold:#f2ca7a;
+  --line:rgba(255,255,255,.1);
+  --card:rgba(255,255,255,.04);
+  --ease:cubic-bezier(.32,.72,0,1);
+  --font:"IBM Plex Sans Arabic",system-ui,sans-serif;
+  --disp:"Tajawal",var(--font);
+  --mono:"JetBrains Mono","Space Grotesk",monospace;
+  --brand:"Space Grotesk",var(--font);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:var(--abyss);color:var(--ink);font-family:var(--font);font-weight:400;-webkit-font-smoothing:antialiased}
+.ltr{direction:ltr;unicode-bidi:isolate}
+.mono{font-family:var(--mono);direction:ltr;unicode-bidi:isolate;font-feature-settings:"tnum"}
+.brand{font-family:var(--brand);letter-spacing:-.02em}
+
+#bg{position:fixed;inset:0;z-index:0}
+#tint{position:fixed;inset:0;z-index:1;pointer-events:none;transition:background 1.2s var(--ease)}
+#rays{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.5;mix-blend-mode:screen}
+#grain{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.045;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.vign{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(2,4,8,.72) 100%)}
+
+#deck{position:fixed;inset:0;z-index:5}
+#track{position:absolute;inset:0;display:flex;flex-direction:column;transition:transform 1s var(--ease)}
+.slide{position:relative;flex:none;width:100%;height:100vh;height:100dvh;display:flex;align-items:center;justify-content:center;padding:clamp(20px,5vw,64px)}
+.wrap{width:100%;max-width:1200px;margin:0 auto}
+
+.rv{opacity:0;transform:translateY(32px);filter:blur(7px);transition:opacity .9s var(--ease),transform 1s var(--ease),filter 1s var(--ease)}
+.slide.on .rv{opacity:1;transform:none;filter:none}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}.d4{transition-delay:.4s}.d5{transition-delay:.5s}
+
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--cyan);padding:7px 15px;border:1px solid rgba(49,230,223,.26);border-radius:999px;background:rgba(49,230,223,.06)}
+.eyebrow .dot{width:5px;height:5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);animation:pulse 2.4s var(--ease) infinite}
+h1{font-family:var(--disp);font-weight:800;line-height:.98}
+h2{font-family:var(--disp);font-weight:800;font-size:clamp(30px,4.4vw,58px);line-height:1.08}
+h3{font-family:var(--disp);font-weight:700;font-size:clamp(16px,1.5vw,20px)}
+p{color:var(--muted);line-height:1.7;font-weight:400}
+.lead{font-size:clamp(15px,1.35vw,19px);color:#d6e6f3;font-weight:400;line-height:1.8}
+.kicker{color:var(--faint);font-family:var(--mono);font-size:12px;letter-spacing:.12em}
+
+.shell{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:26px;padding:6px;box-shadow:0 30px 80px -40px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.06)}
+.core{background:linear-gradient(180deg,rgba(14,39,64,.55),rgba(8,15,28,.55));border:1px solid rgba(255,255,255,.05);border-radius:21px;padding:clamp(18px,2vw,30px);height:100%;box-shadow:inset 0 1px 1px rgba(255,255,255,.08)}
+.glass{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 20px 60px -40px #000;transition:transform .7s var(--ease),border-color .7s var(--ease),background .7s var(--ease)}
+.glass:hover{transform:translateY(-6px);border-color:rgba(49,230,223,.32);background:rgba(49,230,223,.05)}
+
+.grid{display:grid;gap:16px}
+.num{font-family:var(--mono);font-weight:600}
+.hl{color:var(--cyan)}.mut{color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:13px;color:#dcecf9;font-weight:500}
+.ic{width:20px;height:20px;flex:none;stroke:var(--cyan);stroke-width:1.5;fill:none}
+.badge{position:absolute;top:16px;inset-inline-start:18px;font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--faint);text-transform:uppercase}
+
+#progress{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--cyan),var(--aqua));z-index:22;box-shadow:0 0 14px var(--cyan);transition:width 1s var(--ease)}
+#logo{position:fixed;top:20px;inset-inline-end:32px;z-index:21;font-family:var(--brand);font-weight:600;font-size:17px;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+#logo svg{width:22px;height:22px;filter:drop-shadow(0 0 8px rgba(49,230,223,.6))}
+#count{position:fixed;top:24px;inset-inline-start:32px;z-index:21;font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.15em;direction:ltr}
+#count b{color:var(--ink);font-weight:600}
+#dots{position:fixed;top:50%;inset-inline-start:20px;transform:translateY(-50%);z-index:21;display:flex;flex-direction:column;gap:10px;pointer-events:auto}
+#dots button{width:9px;height:9px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:transparent;cursor:pointer;padding:0;transition:all .5s var(--ease)}
+#dots button.act{background:var(--cyan);border-color:var(--cyan);box-shadow:0 0 12px var(--cyan);transform:scale(1.3)}
+#dots button.apx{border-color:rgba(242,202,122,.4)}
+#dots button.apx.act{background:var(--gold);border-color:var(--gold);box-shadow:0 0 12px var(--gold)}
+#dots .sep{width:14px;height:1px;background:rgba(255,255,255,.15);margin:2px auto}
+#nav{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:21;display:flex;gap:10px;pointer-events:auto}
+.nbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.05);backdrop-filter:blur(10px);color:var(--ink);cursor:pointer;display:grid;place-items:center;transition:all .5s var(--ease)}
+.nbtn:hover{border-color:var(--cyan);background:rgba(49,230,223,.1)}
+.nbtn:active{transform:scale(.92)}
+.nbtn svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.6;fill:none}
+#hint{position:fixed;bottom:28px;inset-inline-end:32px;z-index:21;font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.1em;display:flex;align-items:center;gap:8px;opacity:.7}
+#hint .m{width:15px;height:23px;border:1px solid var(--faint);border-radius:8px;position:relative}
+#hint .m::after{content:"";position:absolute;top:4px;left:50%;transform:translateX(-50%);width:2px;height:5px;border-radius:2px;background:var(--cyan);animation:scr 1.6s var(--ease) infinite}
+
+.cta{display:inline-flex;align-items:center;gap:14px;padding:14px 16px 14px 26px;border-radius:999px;background:linear-gradient(120deg,var(--cyan),var(--aqua));color:#04121a;font-family:var(--disp);font-weight:700;font-size:15px;text-decoration:none;cursor:pointer;border:none;transition:transform .5s var(--ease);box-shadow:0 14px 40px -14px rgba(49,230,223,.7)}
+.cta .rc{width:34px;height:34px;border-radius:50%;background:rgba(4,18,26,.16);display:grid;place-items:center;transition:transform .5s var(--ease)}
+.cta:hover{transform:scale(1.03)}.cta:hover .rc{transform:translateX(-4px)}
+.cta:active{transform:scale(.98)}
+.cta.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.cta.ghost .rc{background:rgba(255,255,255,.07)}
+
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes scr{0%{opacity:0;transform:translate(-50%,0)}40%{opacity:1}100%{opacity:0;transform:translate(-50%,7px)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes breathe{0%,100%{opacity:.35;transform:scale(1)}50%{opacity:.9;transform:scale(1.06)}}
+
+.hero-mark{font-family:var(--brand);font-weight:700;font-size:clamp(52px,11vw,148px);line-height:.9;letter-spacing:-.03em;background:linear-gradient(180deg,#fff 0%,var(--glow) 45%,var(--teal) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 60px rgba(49,230,223,.25))}
+.hero-mark .o{background:linear-gradient(180deg,var(--cyan),var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+.metric{font-family:var(--mono);font-weight:600;font-size:clamp(34px,5vw,62px);line-height:1;letter-spacing:-.03em;background:linear-gradient(180deg,#fff,var(--glow));-webkit-background-clip:text;background-clip:text;color:transparent}
+.statbig{font-family:var(--mono);font-weight:600;font-size:clamp(70px,13vw,168px);line-height:.85;letter-spacing:-.04em;color:var(--coral);text-shadow:0 0 70px rgba(244,128,138,.35)}
+
+.rings{position:relative;width:min(44vh,400px);aspect-ratio:1;margin:auto}
+.rings .ring{position:absolute;inset:0;border-radius:50%;display:flex;align-items:flex-start;justify-content:center;border:1px solid rgba(255,255,255,.1)}
+.rings .r1{background:radial-gradient(circle,rgba(95,139,255,.07),transparent 70%);animation:breathe 7s var(--ease) infinite}
+.rings .r2{inset:16%;background:radial-gradient(circle,rgba(18,184,166,.09),transparent 70%);animation:breathe 7s var(--ease) .6s infinite}
+.rings .r3{inset:34%;background:radial-gradient(circle,rgba(49,230,223,.15),transparent 70%);animation:breathe 7s var(--ease) 1.2s infinite}
+.rings .lab{position:absolute;font-family:var(--mono);font-size:12px;letter-spacing:.15em;color:var(--muted)}
+
+/* comparison matrix */
+.ctab{width:100%;border-collapse:collapse;font-size:13.5px}
+.ctab th,.ctab td{padding:13px 8px;text-align:center;border-bottom:1px solid rgba(255,255,255,.07)}
+.ctab thead th{font-family:var(--disp);font-weight:700;color:#d6e6f3;font-size:13.5px}
+.ctab tbody th{text-align:right;font-weight:500;color:#e6f2fc;white-space:nowrap;font-family:var(--font)}
+.ctab .us{background:linear-gradient(180deg,rgba(49,230,223,.13),rgba(49,230,223,.05));color:var(--glow);font-family:var(--brand);font-weight:600;border-radius:12px 12px 0 0}
+.ctab td.us{background:rgba(49,230,223,.06)}
+.ctab tbody tr:last-child td,.ctab tbody tr:last-child th{border-bottom:none}
+.mk{display:inline-flex;width:22px;height:22px;border-radius:50%;align-items:center;justify-content:center}
+.mk svg{width:14px;height:14px;stroke-width:2.2;fill:none}
+.yes{background:rgba(49,230,223,.14)}.yes svg{stroke:var(--cyan)}
+.no{background:rgba(244,128,138,.12)}.no svg{stroke:var(--coral)}
+.par{background:rgba(242,202,122,.12)}.par svg{stroke:var(--gold)}
+
+/* flow (how it works) */
+.flow{display:flex;align-items:stretch;gap:0;justify-content:center;flex-wrap:wrap}
+.step{flex:1;min-width:150px;text-align:center;padding:0 6px;position:relative}
+.step .ring{width:60px;height:60px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(49,230,223,.3);background:radial-gradient(circle,rgba(49,230,223,.1),transparent);position:relative}
+.slide.on .step .ring{animation:float 5s var(--ease) infinite}
+.step .ring svg{width:26px;height:26px;stroke:var(--cyan);stroke-width:1.5;fill:none}
+.step .n{position:absolute;top:-4px;inset-inline-end:-4px;width:20px;height:20px;border-radius:50%;background:var(--cyan);color:#04121a;font-family:var(--mono);font-size:11px;font-weight:600;display:grid;place-items:center}
+.conn{position:absolute;top:30px;inset-inline-start:-50%;width:100%;height:1px;overflow:visible;z-index:-1}
+.conn line{stroke:rgba(49,230,223,.3);stroke-width:1.5;stroke-dasharray:5 6}
+.slide.on .conn line{animation:flowdash 1.2s linear infinite}
+@keyframes flowdash{to{stroke-dashoffset:-22}}
+
+/* iceberg */
+.berg-wrap{display:grid;grid-template-columns:.85fr 1.15fr;gap:32px;align-items:center}
+.berg{width:100%;max-width:360px;margin:auto;cursor:pointer;user-select:none}
+.berg .band{fill:transparent}
+.lvl-list{display:flex;flex-direction:column;gap:8px}
+.lvl{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:14px;border:1px solid transparent;cursor:pointer;transition:all .5s var(--ease)}
+.lvl:hover,.lvl.act{background:rgba(49,230,223,.07);border-color:rgba(49,230,223,.28)}
+.lvl .dotc{width:11px;height:11px;border-radius:50%;flex:none;box-shadow:0 0 10px currentColor}
+.lvl .txt{flex:1}
+.lvl .nm{font-family:var(--disp);font-weight:700;font-size:15px;color:#eef8ff}
+.lvl .tag{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--faint)}
+.lvl .desc{font-size:12.5px;color:var(--muted);margin-top:2px;max-height:0;overflow:hidden;opacity:0;transition:all .5s var(--ease)}
+.lvl.act .desc{max-height:44px;opacity:1;margin-top:5px}
+
+.bar{height:9px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden;position:relative}
+.bar i{position:absolute;inset:0;width:0;border-radius:99px;transition:width 1.4s var(--ease)}
+.slide.on .bar i{width:var(--w)}
+
+.avatar{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-family:var(--brand);font-weight:600;font-size:20px;color:#04121a;background:linear-gradient(135deg,var(--cyan),var(--aqua));box-shadow:0 0 30px -6px var(--cyan)}
+
+.shield{position:relative;width:min(40vh,360px);aspect-ratio:1;margin:auto}
+.shield .lyr{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(49,230,223,.25)}
+.shield .l2{inset:13%;border-color:rgba(70,230,200,.3)}
+.shield .l3{inset:26%;border-color:rgba(95,139,255,.3)}
+.shield .l4{inset:39%;background:radial-gradient(circle,rgba(49,230,223,.14),transparent);border-color:rgba(49,230,223,.4)}
+.shield .core-lock{position:absolute;inset:39%;display:grid;place-items:center}
+
+.apxbar{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.back{position:absolute;bottom:24px;inset-inline-end:32px;z-index:8}
+.price{font-family:var(--mono);font-weight:600;font-size:clamp(22px,2.3vw,30px);color:var(--ink)}
+.price .cur{font-size:.5em;color:var(--muted)}
+.grouplab{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--faint);margin-bottom:14px}
+.grouplab::before{content:"";width:22px;height:1px;background:rgba(255,255,255,.2)}
+
+/* deepseek table */
+.dtab{width:100%;border-collapse:collapse;font-size:14px}
+.dtab th,.dtab td{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.07)}
+.dtab thead th{text-align:right;font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--faint);font-weight:500;text-transform:uppercase}
+.dtab td:first-child,.dtab th:first-child{text-align:right}
+.dtab td.model{font-family:var(--brand);font-weight:500;color:#e6f2fc}
+.dtab .cost{font-family:var(--mono);color:var(--muted);text-align:left}
+.dtab tr.win td{background:rgba(49,230,223,.08)}
+.dtab tr.win td:first-child{border-radius:0 12px 12px 0}
+.dtab tr.win td:last-child{border-radius:12px 0 0 12px}
+.dtab tr.win td.model{color:var(--glow);font-weight:700}
+.dtab tr.win .cost{color:var(--cyan);font-weight:600}
+.stars{position:relative;display:inline-block;font-size:15px;letter-spacing:2px;direction:ltr}
+.stars::before{content:"\2605\2605\2605\2605\2605";color:rgba(255,255,255,.16)}
+.stars i{position:absolute;top:0;left:0;overflow:hidden;white-space:nowrap;color:var(--cyan)}
+.stars i::before{content:"\2605\2605\2605\2605\2605"}
+
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.06em;align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
+
+@media(max-width:860px){
+  #dots{display:none}#hint{display:none}
+  #logo{font-size:15px;inset-inline-end:16px;top:16px}#count{inset-inline-start:16px;top:16px}
+  .slide{align-items:flex-start;overflow-y:auto;padding:66px 16px 88px}
+  .wrap .grid{grid-template-columns:1fr!important}
+  .berg-wrap{grid-template-columns:1fr}
+  .rings{width:min(60vw,280px)}
+  h2{font-size:clamp(25px,7vw,34px)}.metric{font-size:clamp(30px,9vw,44px)}
+  .apxbar .cta{width:100%;justify-content:space-between}
+  .flow{flex-direction:column;gap:8px}.step{min-width:0}.conn{display:none}
+  .ctab{font-size:11.5px}.ctab th,.ctab td{padding:9px 3px}
+  .berg{max-width:220px}
+}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="gemg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cf6ee"/><stop offset=".5" stop-color="#31e6df"/><stop offset="1" stop-color="#5f8bff"/></linearGradient>
+<symbol id="gem" viewBox="0 0 512 512">
+  <path d="M256 60 L392 158 L336 330 L256 452 L176 330 L120 158 Z" stroke="url(#gemg)" stroke-width="14" stroke-linejoin="round" fill="rgba(49,230,223,.05)"/>
+  <path d="M120 158 L392 158 M256 60 L256 452 M120 158 L336 330 M392 158 L176 330" stroke="url(#gemg)" stroke-width="5" stroke-opacity=".32"/>
+  <path d="M256 200 L316 312 L196 312 Z" stroke="#8ffff6" stroke-width="12" stroke-linejoin="round" fill="rgba(124,246,238,.12)"/>
+  <path d="M28 256 L74 256 M438 256 L484 256" stroke="#31e6df" stroke-width="12" stroke-linecap="round"/>
+</symbol></defs></svg>
+
+<canvas id="bg"></canvas>
+<div id="tint"></div>
+<canvas id="rays"></canvas>
+<div class="vign"></div>
+<div id="grain"></div>
+
+<div id="progress"></div>
+<div id="logo"><svg><use href="#gem"/></svg>OceanMind</div>
+<div id="count"><b id="cnum">01</b> / <span id="ctot">11</span></div>
+<div id="dots"></div>
+
+<div id="deck"><div id="track">
+
+<!-- 1 · TITLE -->
+<section class="slide" data-tint="0">
+  <div class="wrap" style="text-align:center">
+    <div class="rv"><svg style="width:64px;height:64px;filter:drop-shadow(0 0 22px rgba(49,230,223,.5))"><use href="#gem"/></svg></div>
+    <div class="rv d1"><span class="eyebrow" style="margin-top:20px"><span class="dot"></span>وكيل ذكاء اصطناعي تعليمي</span></div>
+    <div class="rv d2" style="margin:22px 0 8px"><h1 class="hero-mark"><span class="o">Ocean</span>Mind</h1></div>
+    <p class="rv d3 lead" style="max-width:640px;margin:14px auto 0;color:#d6e6f3">تعلّم الذكاء الاصطناعي بالغوص في العُمق، لا بالقراءة على السطح.</p>
+    <div class="rv d4" style="margin-top:32px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <span class="chip">فريق شمال الباطنة</span><span class="chip">تعلّم تفاعلي مخصّص</span><span class="chip">مبني على المحاكاة الحيّة</span>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · PROBLEM -->
+<section class="slide" data-tint="1">
+  <div class="wrap">
+    <div class="rv"><span class="eyebrow"><span class="dot"></span>المشكلة</span></div>
+    <h2 class="rv d1" style="margin-top:16px">ما المشكلة الحقيقية،<br>ولماذا تستحق الحل؟</h2>
+    <div class="grid rv d2" style="grid-template-columns:1.1fr .9fr;gap:24px;margin-top:32px;align-items:center">
+      <div class="grid" style="gap:14px">
+        <div class="glass" style="padding:20px">
+          <h3 style="margin-bottom:7px">غياب التخصيص الحقيقي</h3>
+          <p style="font-size:14.5px">مناهج موحّدة لا تراعي الفروق الفردية: مللٌ إن سهُلت، وإحباطٌ إن صعُبت. الحاجة مُلحّة الآن لتقليل هدر الوقت وتلبية الطلب المتصاعد على مهارات الذكاء الاصطناعي.</p>
+        </div>
+        <div class="glass" style="padding:20px">
+          <h3 style="margin-bottom:7px">من يعاني منها؟</h3>
+          <p style="font-size:14.5px">الطلاب والمهنيون والمهتمّون بتعلّم الذكاء الاصطناعي، ممّن تعيقهم نظرية الدورات التقليدية عن التطبيق العملي.</p>
+        </div>
+      </div>
+      <div class="shell"><div class="core" style="text-align:center;padding:32px 22px">
+        <div class="kicker" style="margin-bottom:14px">الدليل · منصّات التعلّم المفتوحة</div>
+        <div class="statbig num" data-count="80" data-suffix="%+">0</div>
+        <p style="margin-top:14px;font-size:14px">نسبة الانسحاب عن الدورات النظرية، لغياب التطبيق التفاعلي الملموس.</p>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · SOLUTION -->
+<section class="slide" data-tint="2">
+  <div class="wrap">
+    <div class="rv"><span class="eyebrow"><span class="dot"></span>الحل</span></div>
+    <div class="grid rv d1" style="grid-template-columns:1fr .95fr;gap:40px;margin-top:20px;align-items:center">
+      <div>
+        <h2 style="margin-bottom:20px">من القراءة القسرية<br>إلى التجربة الحيّة.</h2>
+        <p class="lead"><span class="brand" style="font-weight:600">OceanMind</span> وكيل ذكاء اصطناعي تعليمي يحوّل تعلّم الذكاء الاصطناعي إلى تجربة تفاعلية مخصّصة، تعتمد على التطبيق العملي والمحاكاة المباشرة.</p>
+        <div class="glass" style="padding:20px;margin-top:22px">
+          <h3 class="hl" style="margin-bottom:7px">ما يجعله مختلفاً: حلقة التحسين المستمرة</h3>
+          <p style="font-size:14.5px">يتعلّم الوكيل من تقييمات المستخدمين ليعيد بناء المحتوى وتعديله تلقائياً بما يناسب مستوى كل شخص.</p>
+        </div>
+      </div>
+      <div style="display:grid;place-items:center">
+        <svg viewBox="0 0 300 300" style="width:min(36vh,320px)">
+          <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#31e6df"/><stop offset="1" stop-color="#5f8bff"/></linearGradient></defs>
+          <circle cx="150" cy="150" r="112" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="1"/>
+          <circle class="loopc" cx="150" cy="150" r="112" fill="none" stroke="url(#lg)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="530 700" transform="rotate(-90 150 150)"/>
+          <g class="orbit" style="transform-origin:150px 150px"><circle cx="150" cy="38" r="7" fill="#31e6df"/><circle cx="150" cy="38" r="14" fill="none" stroke="#31e6df" stroke-opacity=".4"/></g>
+          <text x="150" y="132" text-anchor="middle" fill="#eef8ff" font-family="Tajawal" font-weight="700" font-size="18">حلقة التحسين</text>
+          <text x="150" y="160" text-anchor="middle" fill="#bcd4e8" font-family="JetBrains Mono" font-size="11" letter-spacing="2">IMPROVEMENT LOOP</text>
+          <text x="150" y="190" text-anchor="middle" fill="#46e6c8" font-family="Tajawal" font-size="12">تقييم ← تحليل ← إعادة بناء</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · ICEBERG DEPTH -->
+<section class="slide" data-tint="2">
+  <div class="wrap">
+    <div class="rv"><span class="eyebrow"><span class="dot"></span>فكرة العُمق · جبل الجليد</span></div>
+    <h2 class="rv d1" style="margin-top:14px;font-size:clamp(26px,3.6vw,46px)">الغوص هو التنقّل.</h2>
+    <p class="rv d1 lead" style="max-width:640px;margin-top:8px">مرّر فوق أي عمق ليطفو ما يُتعلّم هناك. كلما نزلت أعمق، ازداد المحتوى تقدّماً. هذا هو محور التنقّل في المنصّة بأكملها.</p>
+    <div class="berg-wrap rv d2" style="margin-top:24px">
+      <div>
+        <svg class="berg" id="berg" viewBox="0 0 440 540">
+          <defs>
+            <linearGradient id="bergg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#dff8ff"/><stop offset=".22" stop-color="#8fe6ec"/><stop offset=".5" stop-color="#31c9d8"/><stop offset=".78" stop-color="#2f7fd6"/><stop offset="1" stop-color="#2a4fb0"/>
+            </linearGradient>
+            <clipPath id="bclip"><path d="M220 20 L266 78 L318 104 L384 122 L406 210 L360 300 L374 382 L312 460 L232 532 L176 462 L140 384 L98 300 L58 208 L120 130 L96 122 L168 104 L192 60 Z"/></clipPath>
+          </defs>
+          <line x1="10" y1="122" x2="430" y2="122" stroke="rgba(160,220,240,.35)" stroke-width="1" stroke-dasharray="4 5"/>
+          <text x="18" y="116" fill="rgba(160,220,240,.6)" font-family="JetBrains Mono" font-size="9" letter-spacing="1">WATERLINE</text>
+          <g clip-path="url(#bclip)">
+            <rect x="0" y="0" width="440" height="540" fill="url(#bergg)" opacity=".22"/>
+            <rect id="hlband" x="0" y="20" width="440" height="102" fill="#7cf6ee" opacity=".38" style="transition:all .45s cubic-bezier(.32,.72,0,1)"/>
+          </g>
+          <path d="M220 20 L266 78 L318 104 L384 122 L406 210 L360 300 L374 382 L312 460 L232 532 L176 462 L140 384 L98 300 L58 208 L120 130 L96 122 L168 104 L192 60 Z" fill="none" stroke="url(#bergg)" stroke-width="2.5" stroke-linejoin="round"/>
+          <g id="bands">
+            <rect class="band" data-l="0" x="0" y="20" width="440" height="102"/>
+            <rect class="band" data-l="1" x="0" y="122" width="440" height="82"/>
+            <rect class="band" data-l="2" x="0" y="204" width="440" height="86"/>
+            <rect class="band" data-l="3" x="0" y="290" width="440" height="86"/>
+            <rect class="band" data-l="4" x="0" y="376" width="440" height="82"/>
+            <rect class="band" data-l="5" x="0" y="458" width="440" height="82"/>
+          </g>
+        </svg>
+      </div>
+      <div class="lvl-list" id="lvls"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · MARKET -->
+<section class="slide" data-tint="3">
+  <div class="wrap">
+    <div class="rv"><span class="eyebrow"><span class="dot"></span>حجم السوق</span></div>
+    <div class="grid rv d1" style="grid-template-columns:1fr 1fr;gap:44px;margin-top:20px;align-items:center">
+      <div class="grid" style="gap:14px">
+        <div class="glass" style="padding:18px 20px;display:flex;gap:16px;align-items:center">
+          <div style="width:36px;height:36px;border-radius:10px;background:rgba(95,139,255,.15);display:grid;place-items:center;flex:none"><span class="mono" style="color:var(--blue);font-size:12px">TAM</span></div>
+          <div><h3 style="margin-bottom:3px">السوق العالمي</h3><p style="font-size:13.5px"><span class="mono hl">$9.58B</span> في 2026، ومتوقّع <span class="mono hl">$136.8B</span> بحلول 2035 بنموّ سنوي <span class="mono">34.5%</span>.</p></div>
+        </div>
+        <div class="glass" style="padding:18px 20px;display:flex;gap:16px;align-items:center">
+          <div style="width:36px;height:36px;border-radius:10px;background:rgba(18,184,166,.15);display:grid;place-items:center;flex:none"><span class="mono" style="color:var(--teal);font-size:12px">SAM</span></div>
+          <div><h3 style="margin-bottom:3px">الإقليمي · الشرق الأوسط</h3><p style="font-size:13.5px"><span class="mono hl">$12.3B</span> حجم سوق تقنيات التعليم (EdTech).</p></div>
+        </div>
+        <div class="glass" style="padding:18px 20px;display:flex;gap:16px;align-items:center">
+          <div style="width:36px;height:36px;border-radius:10px;background:rgba(49,230,223,.15);display:grid;place-items:center;flex:none"><span class="mono" style="color:var(--cyan);font-size:12px">SOM</span></div>
+          <div><h3 style="margin-bottom:3px">المحلي · سلطنة عُمان</h3><p style="font-size:13.5px"><span class="mono hl">+700,000</span> طالب، و<span class="mono hl">+33,000</span> مستفيد للمبادرات الوطنية التقنية (مثل مكين).</p></div>
+        </div>
+      </div>
+      <div class="rings">
+        <div class="ring r1"><span class="lab" style="top:10px">TAM</span></div>
+        <div class="ring r2"><span class="lab" style="top:8px">SAM</span></div>
+        <div class="ring r3" style="align-items:center"><span class="mono" style="color:var(--cyan);font-size:13px">SOM</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 · COMPETITORS TABLE -->
+<section class="slide" data-tint="3">
+  <div class="wrap">
+    <div class="rv"><span class="eyebrow"><span class="dot"></span>تحليل المنافسين</span></div>
+    <h2 class="rv d1" style="margin-top:14px;font-size:clamp(25px,3.4vw,44px)">لماذا لا تكفي المسارات الثابتة؟</h2>
+    <div class="shell rv d2" style="margin-top:22px"><div class="core" style="padding:14px 20px">
+      <table class="ctab">
+        <thead><tr>
+          <th></th><th class="us">OceanMind</th><th>Coursera</th><th>Udemy</th><th>YouTube</th><th>Wikis</th><th>Fast.ai</th>
+        </tr></thead>
+        <tbody id="ctbody"></tbody>
+      </table>
+    </div></div>
+    <div class="rv d3 legend" style="margin-top:16px;justify-content:center">
+      <span><i style="background:var(--cyan)"></i>متوفّر</span>
+      <span><i style="background:var(--gold)"></i>جزئي</span>
+      <span><i style="background:var(--coral)"></i>غير متوفّر</span>
+      <span style="margin-inline-start:auto">تكلفة الدرس لدينا <span class="mono hl">~$0.011</span> · هامش <span class="mono hl">+90%</span></span>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · HOW IT WORKS -->
+<section class="slide" data-tint="4">
+  <div class="wrap">
+    <div class="rv"><span class="eyebrow"><span class="dot"></span>طريقة عمل الوكيل</span></div>
+    <h2 class="rv d1" style="margin-top:14px;font-size:clamp(25px,3.4vw,44px)">رحلة من سؤال، إلى منتج تعلّم حيّ.</h2>
+    <div class="rv d2" style="margin-top:38px">
+      <div class="flow">
+        <div class="step"><div class="ring"><span class="n">1</span><svg viewBox="0 0 24 24"><path d="M12 20v-6M6 20V10M18 20V4"/></svg></div><h3 style="font-size:15px">يحدّد الموضوع</h3><p style="font-size:12.5px;margin-top:4px">بكلماته الخاصة</p></div>
+        <div class="step"><svg class="conn" viewBox="0 0 100 2"><line x1="0" y1="1" x2="100" y2="1"/></svg><div class="ring"><span class="n">2</span><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div><h3 style="font-size:15px">تقييم قصير</h3><p style="font-size:12.5px;margin-top:4px">لتحديد المستوى</p></div>
+        <div class="step"><svg class="conn" viewBox="0 0 100 2"><line x1="0" y1="1" x2="100" y2="1"/></svg><div class="ring"><span class="n">3</span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3 style="font-size:15px">درس تفاعلي</h3><p style="font-size:12.5px;margin-top:4px">محاكاة وتطبيق حيّ</p></div>
+        <div class="step"><svg class="conn" viewBox="0 0 100 2"><line x1="0" y1="1" x2="100" y2="1"/></svg><div class="ring"><span class="n">4</span><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-2.6-6.4M21 4v5h-5"/></svg></div><h3 style="font-size:15px">تقييم وتدريب</h3><p style="font-size:12.5px;margin-top:4px">إعادة بناء مستمرة</p></div>
+      </div>
+    </div>
+    <div class="grid rv d3" style="grid-template-columns:1.4fr 1fr;gap:16px;margin-top:34px">
+      <div class="glass" style="padding:18px 20px">
+        <div class="kicker hl" style="margin-bottom:12px">الوظائف الأساسية</div>
+        <div style="display:flex;gap:9px;flex-wrap:wrap">
+          <span class="chip"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 13h7v7h-7zM13 4h7v7h-7zM4 13h7v7H4z"/></svg>خريطة المعرفة</span>
+          <span class="chip"><svg class="ic" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>تقييم تكييفي (MCQ)</span>
+          <span class="chip"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>واجهات ومحاكيات حيّة</span>
+          <span class="chip"><svg class="ic" viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-2.6-6.4M21 4v5h-5"/></svg>تدرّب على الملاحظات</span>
+        </div>
+      </div>
+      <div class="glass" style="padding:18px 20px">
+        <div class="kicker hl" style="margin-bottom:12px">يعتمد على</div>
+        <div style="display:flex;gap:9px;flex-wrap:wrap">
+          <span class="chip"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg>DeepSeek V4 Pro</span>
+          <span class="chip"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg>Context Caching</span>
+          <span class="chip"><svg class="ic" viewBox="0 0 24 24"><path d="M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg>واجهات تفاعلية</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 · IMPACT -->
+<section class="slide" data-tint="4">
+  <div class="wrap">
+    <div class="rv"><span class="eyebrow"><span class="dot"></span>الأثر</span></div>
+    <h2 class="rv d1" style="margin-top:14px">قيمة ملموسة، بأرقام.</h2>
+    <div class="grid rv d2" style="grid-template-columns:repeat(3,1fr);gap:16px;margin:28px 0 22px">
+      <div class="shell"><div class="core" style="text-align:center"><div class="metric num" data-count="60" data-suffix="%+">0</div><p style="margin-top:8px;font-size:13px">اختصار من وقت التعلّم النظري عبر التطبيق المباشر.</p></div></div>
+      <div class="shell"><div class="core" style="text-align:center"><div class="metric num">$0.011</div><p style="margin-top:8px;font-size:13px">تكلفة تشغيل الدرس الواحد.</p></div></div>
+      <div class="shell"><div class="core" style="text-align:center"><div class="metric num" data-count="90" data-suffix="%+">0</div><p style="margin-top:8px;font-size:13px">هامش ربح عبر خطط الاشتراك B2C و B2B.</p></div></div>
+    </div>
+    <div class="grid rv d3" style="grid-template-columns:1fr 1fr;gap:16px">
+      <div class="glass" style="padding:18px 20px"><h3 style="margin-bottom:6px">القيمة للمتعلّم</h3><p style="font-size:14px">استيعاب المفاهيم المعقّدة بالتطبيق المباشر، مع تجربة شخصية كاملة تُختصر بها رحلة التعلّم.</p></div>
+      <div class="glass" style="padding:18px 20px"><h3 style="margin-bottom:6px">قابلية التطوير بعد المعسكر</h3><p style="font-size:14px">ربط B2B مع الشركات والمؤسسات والجامعات لبناء خرائط معرفية خاصّة، وذاكرة تتكيّف وتزداد ذكاءً مع كل مستخدم.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 · MVP -->
+<section class="slide" data-tint="5">
+  <div class="wrap">
+    <div class="rv"><span class="eyebrow"><span class="dot"></span>التجربة الحيّة · MVP</span></div>
+    <div class="grid rv d1" style="grid-template-columns:1fr .9fr;gap:36px;margin-top:20px;align-items:center">
+      <div>
+        <h2 style="margin-bottom:18px">جرّبه الآن،<br>مباشرةً.</h2>
+        <div class="glass" style="padding:20px;margin-bottom:16px">
+          <div class="kicker hl" style="margin-bottom:8px">أقوى وظيفة · سيناريو قصير</div>
+          <p style="font-size:14.5px">طلب تعلّم "وكيل ذكي" ← يبني الوكيل خريطة المعرفة ويحدّد المستوى ← ينشئ بيئة تدريب ومحاكاة حيّة يدرّبها المستفيد ويرى النتيجة فوراً.</p>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <a class="cta" href="https://oceanmind-app.vercel.app/" target="_blank" rel="noopener"><span>افتح الوكيل الحيّ</span><span class="rc"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M7 7h10v10"/></svg></span></a>
+          <span class="chip" style="border-style:dashed">خطة طوارئ: فيديو ولقطات احتياطية</span>
+        </div>
+      </div>
+      <div class="shell"><div class="core" style="padding:26px 24px">
+        <div class="kicker" style="margin-bottom:14px">ماذا نطلب من اللجنة؟</div>
+        <div style="display:grid;gap:14px">
+          <div style="display:flex;gap:12px"><svg class="ic" viewBox="0 0 24 24" style="margin-top:2px"><path d="M20 6 9 17l-5-5"/></svg><span style="font-size:14.5px;color:#dcecf9">تبنّي المشروع، وفرصة تطبيقه كمرحلة تجريبية (Beta) مع مؤسسات تعليمية أو مراكز تدريب.</span></div>
+          <div style="display:flex;gap:12px"><svg class="ic" viewBox="0 0 24 24" style="margin-top:2px"><path d="M20 6 9 17l-5-5"/></svg><span style="font-size:14.5px;color:#dcecf9">دعم العلاقات والربط بالشراكات لتوسيع أثر الحلّ.</span></div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 · TEAM -->
+<section class="slide" data-tint="5">
+  <div class="wrap">
+    <div class="rv"><span class="eyebrow"><span class="dot"></span>أعضاء الفريق</span></div>
+    <h2 class="rv d1" style="margin-top:14px;margin-bottom:28px">الفريق خلف الفكرة.</h2>
+    <div class="grid rv d2" style="grid-template-columns:repeat(4,1fr);gap:16px">
+      <div class="glass" style="padding:24px 18px;text-align:center"><div class="avatar" style="margin:0 auto 14px">ف</div><h3>فيصل البوسعيدي</h3><p class="mut" style="font-size:13px;margin-top:4px">القائد والمتحدّث</p></div>
+      <div class="glass" style="padding:24px 18px;text-align:center"><div class="avatar" style="margin:0 auto 14px;background:linear-gradient(135deg,var(--teal),var(--aqua))">ف</div><h3>فاطمة الفتحية</h3><p class="mut" style="font-size:13px;margin-top:4px">الباحثة ومحلّلة البيانات</p></div>
+      <div class="glass" style="padding:24px 18px;text-align:center"><div class="avatar" style="margin:0 auto 14px;background:linear-gradient(135deg,var(--blue),var(--cyan))">أ</div><h3>أروى عبدالهادي</h3><p class="mut" style="font-size:13px;margin-top:4px">مصمّمة UI / UX</p></div>
+      <div class="glass" style="padding:24px 18px;text-align:center"><div class="avatar" style="margin:0 auto 14px;background:linear-gradient(135deg,var(--aqua),var(--blue))">م</div><h3>مريم السعيدية</h3><p class="mut" style="font-size:13px;margin-top:4px">مسؤولة التوثيق</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 · CLOSING -->
+<section class="slide" data-tint="6">
+  <div class="wrap" style="text-align:center">
+    <div class="rv"><span class="eyebrow"><span class="dot"></span>الخاتمة</span></div>
+    <h2 class="rv d1" style="margin:24px auto 0;max-width:900px;font-size:clamp(25px,4vw,52px);line-height:1.25">من رحلة سؤال بسيط في الذكاء الاصطناعي، إلى وكيل تفاعلي <span class="hl">يتعلّم ويتطوّر مع كل مستخدم</span>، لجعل المعرفة للجميع.</h2>
+    <div class="rv d2" style="margin-top:28px;display:flex;align-items:center;justify-content:center;gap:16px"><svg style="width:48px;height:48px;filter:drop-shadow(0 0 18px rgba(49,230,223,.5))"><use href="#gem"/></svg><span class="hero-mark brand" style="font-size:clamp(32px,6vw,68px)"><span class="o">Ocean</span>Mind</span></div>
+    <div class="rv d3 apxbar" style="margin-top:32px">
+      <button class="cta ghost" onclick="goApx(0)"><span>خطط الأسعار</span><span class="rc"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span></button>
+      <button class="cta ghost" onclick="goApx(1)"><span>لماذا DeepSeek V4؟</span><span class="rc"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span></button>
+      <button class="cta ghost" onclick="goApx(2)"><span>الأمن والخصوصية</span><span class="rc"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span></button>
+    </div>
+    <p class="rv d4 kicker" style="margin-top:16px">شرائح داعمة · تُعرض عند الطلب فقط</p>
+  </div>
+</section>
+
+<!-- 12 · APX A · PRICING -->
+<section class="slide apx" data-tint="6">
+  <span class="badge">شريحة داعمة · التسعير</span>
+  <div class="wrap">
+    <div class="rv"><span class="eyebrow" style="border-color:rgba(242,202,122,.3);color:var(--gold)"><span class="dot" style="background:var(--gold);box-shadow:0 0 10px var(--gold)"></span>خطط الاشتراك</span></div>
+    <div class="grid rv d1" style="grid-template-columns:1.9fr 1fr;gap:26px;margin-top:20px;align-items:start">
+      <div>
+        <div class="grouplab">للأفراد · B2C</div>
+        <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:12px">
+          <div class="glass" style="padding:20px 16px">
+            <div class="kicker" style="margin-bottom:10px">Starter · مجاني</div>
+            <div class="price">0.00 <span class="cur">ر.ع</span></div>
+            <p style="font-size:12.5px;margin-top:12px">خريطة معرفة ودرس تفاعلي كامل واحد. خطّاف الاكتساب قبل الجدار المدفوع.</p>
+          </div>
+          <div class="glass" style="padding:20px 16px">
+            <div class="kicker" style="margin-bottom:10px">Pro · شهري</div>
+            <div class="price">7.70 <span class="cur">ر.ع/شهر</span></div>
+            <div class="mono mut" style="font-size:10.5px;margin-top:3px">$19.99 / mo</div>
+            <p style="font-size:12.5px;margin-top:10px">خرائط ودروس تفاعلية غير محدودة، وأولوية دعم بشري.</p>
+          </div>
+          <div class="glass" style="padding:20px 16px;border-color:rgba(242,202,122,.42);background:rgba(242,202,122,.05)">
+            <div class="kicker" style="margin-bottom:10px;color:var(--gold)">Pro · سنوي · الأفضل</div>
+            <div class="price">46.00 <span class="cur">ر.ع/سنة</span></div>
+            <div class="mono" style="font-size:10.5px;margin-top:3px;color:var(--gold)">~3.85 ر.ع/شهر · خصم 50%</div>
+            <p style="font-size:12.5px;margin-top:10px">وصول Pro كامل بخصم يؤمّن الاحتفاظ وتدفّقاً نقدياً متوقّعاً.</p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="grouplab">للمؤسسات · B2B</div>
+        <div class="shell"><div class="core" style="padding:24px 20px">
+          <div class="kicker hl" style="margin-bottom:10px">Teams / Enterprise</div>
+          <div class="price hl">19.25 <span class="cur" style="color:var(--muted)">ر.ع/شهر</span></div>
+          <div class="mono mut" style="font-size:10.5px;margin-top:3px">$49.99 / mo · حتى 5 مقاعد</div>
+          <div style="display:grid;gap:9px;margin-top:14px;font-size:13px;color:#dcecf9">
+            <div style="display:flex;gap:9px"><svg class="ic" viewBox="0 0 24 24" style="width:17px;height:17px"><path d="M20 6 9 17l-5-5"/></svg>مسارات تعلّم مشتركة</div>
+            <div style="display:flex;gap:9px"><svg class="ic" viewBox="0 0 24 24" style="width:17px;height:17px"><path d="M20 6 9 17l-5-5"/></svg>تحليلات تقدّم الفريق</div>
+            <div style="display:flex;gap:9px"><svg class="ic" viewBox="0 0 24 24" style="width:17px;height:17px"><path d="M20 6 9 17l-5-5"/></svg>لوحات إدارة</div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+    <div class="rv d2 glass" style="margin-top:16px;padding:15px 20px;display:flex;gap:24px;flex-wrap:wrap;align-items:center;justify-content:center">
+      <span style="font-size:13.5px;color:#dcecf9">هامش ربح إجمالي <span class="mono hl">~89%–95%</span></span>
+      <span class="mut" style="font-size:13px">تكلفة LLM ودعم <span class="mono">~$2.03</span> لكل مستخدم شهرياً</span>
+      <span class="mut" style="font-size:13px">التدرّج المجاني يرفع التحويل قبل الجدار المدفوع</span>
+    </div>
+  </div>
+  <div class="back"><button class="nbtn" onclick="goMain(10)"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div>
+</section>
+
+<!-- 13 · APX B · DEEPSEEK -->
+<section class="slide apx" data-tint="6">
+  <span class="badge">شريحة داعمة · اختيار النموذج</span>
+  <div class="wrap">
+    <div class="rv"><span class="eyebrow" style="border-color:rgba(242,202,122,.3);color:var(--gold)"><span class="dot" style="background:var(--gold);box-shadow:0 0 10px var(--gold)"></span>لماذا اخترنا DeepSeek V4 Pro؟</span></div>
+    <p class="rv d1 kicker" style="margin-top:12px">معايير الاختيار: جودة توليد الكود والواجهات التفاعلية · الاستدلال التعليمي · التكلفة لكل درس (~9,300 توكن)</p>
+    <div class="shell rv d1" style="margin-top:18px"><div class="core" style="padding:8px 22px">
+      <table class="dtab">
+        <thead><tr><th>النموذج</th><th>الجودة · كود وتعليم</th><th style="text-align:left">التكلفة / درس</th></tr></thead>
+        <tbody>
+          <tr><td class="model">Claude 3.5 Sonnet</td><td><span class="stars"><i style="width:100%"></i></span></td><td class="cost">~$0.078</td></tr>
+          <tr><td class="model">GPT-4o</td><td><span class="stars"><i style="width:90%"></i></span></td><td class="cost">~$0.055</td></tr>
+          <tr><td class="model">Gemini Flash</td><td><span class="stars"><i style="width:70%"></i></span></td><td class="cost">~$0.0016</td></tr>
+          <tr class="win"><td class="model">DeepSeek V4 Pro · اختيارنا</td><td><span class="stars"><i style="width:100%"></i></span></td><td class="cost">~$0.011</td></tr>
+        </tbody>
+      </table>
+    </div></div>
+    <div class="grid rv d2" style="grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">
+      <div class="glass" style="padding:18px 20px;border-color:rgba(49,230,223,.28)">
+        <div class="kicker hl" style="margin-bottom:8px">لماذا يفوز؟</div>
+        <p style="font-size:13.5px">جودة بمستوى النماذج الرائدة في توليد الكود التفاعلي، بتكلفة قريبة من الطراز الأول، بما يتيح اقتصاد الدرس عند <span class="mono hl">~$0.011</span> وهامش يفوق <span class="mono hl">90%</span>.</p>
+      </div>
+      <div class="glass" style="padding:18px 20px">
+        <div class="kicker hl" style="margin-bottom:8px">استراتيجية توجيه هجينة</div>
+        <p style="font-size:13.5px">المهام البسيطة (خريطة المعرفة و MCQ) توجَّه لنماذج اقتصادية، والكود التفاعلي للنموذج الأقوى، لخفض التكلفة قرابة <span class="mono hl">50%</span> مع الحفاظ على أعلى جودة.</p>
+      </div>
+    </div>
+  </div>
+  <div class="back"><button class="nbtn" onclick="goMain(10)"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div>
+</section>
+
+<!-- 14 · APX C · SECURITY -->
+<section class="slide apx" data-tint="6">
+  <span class="badge">شريحة داعمة · الأمن والخصوصية</span>
+  <div class="wrap">
+    <div class="rv"><span class="eyebrow" style="border-color:rgba(242,202,122,.3);color:var(--gold)"><span class="dot" style="background:var(--gold);box-shadow:0 0 10px var(--gold)"></span>الأمن والخصوصية</span></div>
+    <div class="grid rv d1" style="grid-template-columns:1fr 1fr;gap:40px;margin-top:18px;align-items:center">
+      <div>
+        <h2 style="font-size:clamp(24px,3vw,42px);margin-bottom:16px">الخصوصية ليست ميزة اختيارية،<br><span class="hl">بل هدفنا الأساسي.</span></h2>
+        <p class="lead" style="font-size:15px">لا نُخزّن بيانات المستخدم ولا نشاركها مع أي خوادم خارجية. بيانات المتعلّم تبقى ملكه وحده، وأمنه أولويتنا الأولى قبل أي شيء آخر.</p>
+        <div class="grid" style="gap:11px;margin-top:20px">
+          <span class="chip"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>تشفير من طرف إلى طرف</span>
+          <span class="chip"><svg class="ic" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>عزل الجلسات وصلاحيات وصول محدودة</span>
+          <span class="chip"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M2 12h20M12 3a15 15 0 010 18M12 3a15 15 0 000 18"/></svg>سيادة البيانات داخل السلطنة</span>
+          <span class="chip"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h16v6H4zM4 14h16v6H4z"/></svg>سجلّات تدقيق شفّافة</span>
+        </div>
+      </div>
+      <div class="shield">
+        <div class="lyr" style="animation:breathe 6s var(--ease) infinite"></div>
+        <div class="lyr l2" style="animation:breathe 6s var(--ease) .5s infinite"></div>
+        <div class="lyr l3" style="animation:breathe 6s var(--ease) 1s infinite"></div>
+        <div class="lyr l4"></div>
+        <div class="core-lock"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#6cf3ea" stroke-width="1.3"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/><circle cx="12" cy="15" r="1.4" fill="#6cf3ea"/></svg></div>
+        <span class="mono" style="position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--faint);letter-spacing:.2em">PRIVACY BY DESIGN</span>
+      </div>
+    </div>
+  </div>
+  <div class="back"><button class="nbtn" onclick="goMain(10)"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div>
+</section>
+
+</div></div>
+
+<div id="nav">
+  <button class="nbtn" id="prev" title="السابق"><svg viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg></button>
+  <button class="nbtn" id="next" title="التالي"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+</div>
+<div id="hint"><span>مرّر أو استخدم الأسهم</span><span class="m"></span></div>
+
+<script>
+/* ===== competitor matrix ===== */
+const CROWS=[
+  {c:"تخصيص حسب المستوى", v:[2,0,0,0,0,1]},
+  {c:"تطبيق تفاعلي حيّ",   v:[2,1,1,0,0,2]},
+  {c:"تكيّف لحظي",          v:[2,0,0,0,0,0]},
+  {c:"مسار منظّم متدرّج",   v:[2,2,1,0,0,1]},
+  {c:"معدّل إكمال مرتفع",  v:[2,0,0,0,0,1]},
+];
+const MK={2:['yes','M20 6 9 17l-5-5'],1:['par','M5 12h14'],0:['no','M18 6 6 18M6 6l12 12']};
+(function(){let h='';CROWS.forEach(r=>{h+='<tr><th>'+r.c+'</th>';r.v.forEach((val,idx)=>{const m=MK[val];const us=idx===0?' us':'';h+='<td class="'+(us?'us':'')+'"><span class="mk '+m[0]+'"><svg viewBox="0 0 24 24"><path d="'+m[1]+'"/></svg></span></td>';});h+='</tr>';});document.getElementById('ctbody').innerHTML=h;})();
+
+/* ===== iceberg levels ===== */
+const LV=[
+  {nm:"السطح",tag:"مبتدئ",c:"#7cf6ee",d:"ما الذكاء الاصطناعي؟ المفاهيم والحدس الأول.",y:20,h:102},
+  {nm:"المياه الضحلة",tag:"أساسي",c:"#8fe6ec",d:"البيانات، وكيف تتعلّم الآلة من الأمثلة.",y:122,h:82},
+  {nm:"المنتصف",tag:"متوسّط",c:"#31c9d8",d:"الشبكات العصبية والتدريب والأوزان.",y:204,h:86},
+  {nm:"العمق",tag:"متقدّم",c:"#2f9fd6",d:"المحوّلات والانتباه (Transformers & Attention).",y:290,h:86},
+  {nm:"الهاوية",tag:"خبير",c:"#2f7fd6",d:"النماذج اللغوية الكبيرة وهندسة الأوامر.",y:376,h:82},
+  {nm:"قاع المحيط",tag:"بحث وإتقان",c:"#5f8bff",d:"المحاذاة والأمان وحدود البحث.",y:458,h:82},
+];
+(function(){
+  const list=document.getElementById('lvls');
+  list.innerHTML=LV.map((l,i)=>'<div class="lvl" data-i="'+i+'"><span class="dotc" style="color:'+l.c+';background:'+l.c+'"></span><div class="txt"><div class="nm">'+l.nm+'</div><div class="tag">'+l.tag+'</div><div class="desc">'+l.d+'</div></div></div>').join('');
+  const hl=document.getElementById('hlband');
+  function set(i){
+    LV.forEach((l,k)=>list.children[k].classList.toggle('act',k===i));
+    hl.setAttribute('y',LV[i].y);hl.setAttribute('height',LV[i].h);hl.setAttribute('fill',LV[i].c);
+  }
+  [...document.querySelectorAll('#bands .band')].forEach(b=>{b.addEventListener('mouseenter',()=>set(+b.dataset.l));b.addEventListener('click',()=>set(+b.dataset.l));});
+  [...list.children].forEach(el=>{el.addEventListener('mouseenter',()=>set(+el.dataset.i));el.addEventListener('click',()=>set(+el.dataset.i));});
+  set(0);
+})();
+
+/* ===== deck ===== */
+const track=document.getElementById('track');
+const slides=[...document.querySelectorAll('.slide')];
+const MAIN=11, TOTAL=slides.length;
+let i=0, lock=false;
+const tint=document.getElementById('tint');
+const TINTS=['#04070d','#050b16','#06101f','#071426','#08182e','#061020','#040a14'];
+const dotsEl=document.getElementById('dots');
+slides.forEach((s,n)=>{if(n===MAIN){const sep=document.createElement('div');sep.className='sep';dotsEl.appendChild(sep);}const b=document.createElement('button');if(n>=MAIN)b.classList.add('apx');b.onclick=()=>go(n);dotsEl.appendChild(b);});
+const dotBtns=[...dotsEl.querySelectorAll('button')];
+
+function go(n){
+  if(lock||n<0||n>=TOTAL)return;lock=true;i=n;
+  track.style.transform=`translateY(-${i*100}vh)`;
+  slides.forEach((s,k)=>s.classList.toggle('on',k===i));
+  dotBtns.forEach((d,k)=>d.classList.toggle('act',k===i));
+  const t=slides[i].dataset.tint||0;
+  tint.style.background=`radial-gradient(120% 90% at 50% 12%, ${TINTS[t]}dd, ${TINTS[6]} 80%)`;
+  document.getElementById('progress').style.width=(i/(TOTAL-1)*100)+'%';
+  const c=document.getElementById('cnum'),tot=document.getElementById('ctot');
+  if(i<MAIN){c.textContent=String(i+1).padStart(2,'0');tot.textContent='11';}
+  else{c.textContent='A'+(i-MAIN+1);tot.textContent='3';}
+  countUp(slides[i]);
+  document.getElementById('hint').style.display=i===0?'flex':'none';
+  setTimeout(()=>lock=false,1000);
+}
+window.goApx=n=>go(MAIN+n);window.goMain=n=>go(n);
+
+function countUp(sl){sl.querySelectorAll('[data-count]').forEach(el=>{if(el.dataset.done)return;el.dataset.done=1;const tg=+el.dataset.count,suf=el.dataset.suffix||'';let st=null;const step=ts=>{st=st||ts;const p=Math.min((ts-st)/1200,1);const e=1-Math.pow(1-p,3);el.innerHTML=Math.round(tg*e)+'<span style="font-size:.4em">'+suf+'</span>';if(p<1)requestAnimationFrame(step);};requestAnimationFrame(step);});}
+
+document.getElementById('next').onclick=()=>go(i+1);
+document.getElementById('prev').onclick=()=>go(i-1);
+window.addEventListener('keydown',e=>{if(['ArrowDown','ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(i+1);}if(['ArrowUp','ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(i-1);}if(e.key==='Home')go(0);if(e.key==='End')go(MAIN-1);});
+let wd=false;window.addEventListener('wheel',e=>{if(lock||wd)return;if(Math.abs(e.deltaY)<18)return;wd=true;go(i+(e.deltaY>0?1:-1));setTimeout(()=>wd=false,900);},{passive:true});
+let ty=0;window.addEventListener('touchstart',e=>ty=e.touches[0].clientY,{passive:true});
+window.addEventListener('touchend',e=>{const d=ty-e.changedTouches[0].clientY;if(Math.abs(d)>50)go(i+(d>0?1:-1));},{passive:true});
+go(0);
+
+/* ===== background field ===== */
+const bg=document.getElementById('bg'),bx=bg.getContext('2d');
+let W,H,parts=[],bubs=[];const mouse={x:-999,y:-999};
+function size(){W=bg.width=innerWidth;H=bg.height=innerHeight;}size();addEventListener('resize',size);
+const N=Math.min(88,Math.floor(innerWidth/16));
+for(let k=0;k<N;k++)parts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,r:Math.random()*1.6+.6});
+for(let k=0;k<26;k++)bubs.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.2+.5,s:Math.random()*.5+.2});
+addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;});
+addEventListener('mouseleave',()=>{mouse.x=mouse.y=-999;});
+function draw(){
+  bx.clearRect(0,0,W,H);
+  bubs.forEach(b=>{b.y-=b.s;if(b.y<-10){b.y=H+10;b.x=Math.random()*W;}bx.beginPath();bx.arc(b.x,b.y,b.r,0,7);bx.fillStyle='rgba(120,220,235,.14)';bx.fill();});
+  for(let a=0;a<parts.length;a++){const p=parts[a];const dx=p.x-mouse.x,dy=p.y-mouse.y,dm=Math.hypot(dx,dy);
+    if(dm<150){const f=(150-dm)/150*2.2;p.x+=dx/dm*f;p.y+=dy/dm*f;}
+    p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;
+    for(let b=a+1;b<parts.length;b++){const q=parts[b],d=Math.hypot(p.x-q.x,p.y-q.y);if(d<118){bx.beginPath();bx.moveTo(p.x,p.y);bx.lineTo(q.x,q.y);bx.strokeStyle=`rgba(49,230,223,${(1-d/118)*.16})`;bx.lineWidth=.6;bx.stroke();}}
+    const near=dm<150;bx.beginPath();bx.arc(p.x,p.y,p.r+(near?.8:0),0,7);bx.fillStyle=near?'rgba(108,243,234,.9)':'rgba(70,200,220,.5)';if(near){bx.shadowBlur=10;bx.shadowColor='#31e6df';}else bx.shadowBlur=0;bx.fill();bx.shadowBlur=0;
+    if(mouse.x>0&&dm<150){bx.beginPath();bx.moveTo(p.x,p.y);bx.lineTo(mouse.x,mouse.y);bx.strokeStyle=`rgba(108,243,234,${(1-dm/150)*.4})`;bx.lineWidth=.7;bx.stroke();}
+  }
+  requestAnimationFrame(draw);
+}
+draw();
+
+const rc=document.getElementById('rays'),rx=rc.getContext('2d');
+function rsize(){rc.width=innerWidth;rc.height=innerHeight;}rsize();addEventListener('resize',rsize);
+let rt=0;
+function rays(){rx.clearRect(0,0,rc.width,rc.height);rt+=.003;for(let k=0;k<5;k++){const x=rc.width*(.15+k*.18)+Math.sin(rt+k)*40;const g=rx.createLinearGradient(x,0,x+120,rc.height);g.addColorStop(0,`rgba(90,230,225,${.05+Math.sin(rt*1.5+k)*.02})`);g.addColorStop(1,'rgba(90,230,225,0)');rx.fillStyle=g;rx.beginPath();rx.moveTo(x,0);rx.lineTo(x+90,0);rx.lineTo(x+230,rc.height);rx.lineTo(x+140,rc.height);rx.closePath();rx.fill();}requestAnimationFrame(rays);}
+rays();
+
+const orbit=document.querySelector('.orbit');if(orbit){let ang=0;(function o(){ang+=.7;orbit.style.transform=`rotate(${ang}deg)`;requestAnimationFrame(o);})();}
+const loopc=document.querySelector('.loopc');if(loopc){let off=0;(function l(){off-=1.2;loopc.style.strokeDashoffset=off;requestAnimationFrame(l);})();}
+</script>
+</body>
+</html>
